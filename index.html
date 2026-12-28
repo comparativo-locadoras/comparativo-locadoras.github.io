@@ -38,7 +38,7 @@ nav{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 max(4vw,1
 <header class="band"><div class="in"><div class="row"><strong>Comparativo de preços entre locadoras</strong>
 <div class="row"><button id="prev" aria-label="Dia anterior com preços">‹</button><input class="f" id="day" type="date" aria-label="Dia"><button id="next" aria-label="Próximo dia com preços">›</button><button id="sair">Sair</button></div></div>
 <h1 id="head">Carregando os preços…</h1><div class="k" id="kpi"></div></div></header>
-<nav id="nav"><a href="#tabela">Tabela</a><a href="#torres">Torres</a><a href="#montanha">Montanha</a><a href="#pesquisa">Regras<span class="lg"> da pesquisa</span></a><a href="#pessoas" id="tp" hidden>Pessoas<span id="n" hidden></span></a></nav>
+<nav id="nav"><a href="#tabela">Tabela</a><a href="#linhas">Linhas</a><a href="#torres">Torres</a><a href="#montanha">Montanha</a><a href="#colar" id="tc" hidden>Colar preços</a><a href="#pesquisa">Regras<span class="lg"> da pesquisa</span></a><a href="#pessoas" id="tp" hidden>Pessoas<span id="n" hidden></span></a></nav>
 <style>
 .bar{justify-content:space-between;margin-bottom:14px}
 #grid{border-collapse:separate;border-spacing:2px;width:100%;min-width:760px}#grid th{padding:9px 6px;color:#fff;font-size:15px}#grid .name{position:sticky;left:0;z-index:1;background:var(--soft);color:var(--ink);width:88px;text-align:center}
@@ -58,6 +58,16 @@ nav{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 max(4vw,1
 .nm{display:flex;gap:6px;font-size:13px;color:var(--mut)}.nm span{flex:1;max-width:84px;text-align:center}
 #area{width:100%;height:340px;display:block}#tip{min-height:26px;font-variant-numeric:tabular-nums}
 </style>
+<section class="band" id="linhas" hidden><div class="in"><div class="row bar"><h2>Todos os grupos juntos</h2><label class="row"><input type="checkbox" id="lsolo" style="width:22px;height:22px"> Incluir grupos com um só preço</label></div><p id="ltip" class="mut" role="status"></p><div class="scroll"><svg id="lin" role="img" aria-label="Preço de cada locadora por grupo"></svg></div><div class="leg" id="lleg"></div><p class="mut" id="lnota" style="margin-top:10px;font-size:15px">Linha tracejada: a locadora não tem preço no grupo do meio. Toque no gráfico para ver os valores.</p></div></section>
+<style>
+#lin{display:block;height:400px}#ltip{min-height:52px;font-variant-numeric:tabular-nums}
+#cx{width:100%;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;resize:vertical}
+.pas{display:grid;gap:14px;margin-top:14px}.pas>.row label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#cl{display:grid;gap:8px}.lp{display:grid;grid-template-columns:minmax(0,1fr) 116px 104px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.lp small{color:var(--mut);font-size:14px;display:block;overflow-wrap:anywhere}.lp b{text-align:right;font-variant-numeric:tabular-nums}.lp .f{width:100%;padding:0 6px}.lp.dup .f{border:2px solid #d3222a}
+</style>
+<section class="band" id="colar" hidden><div class="in"><h2>Colar preços</h2><p class="mut" style="margin-top:6px">No site da locadora, com os carros na tela, aperte Ctrl+A e Ctrl+C. Aqui, aperte Ctrl+V na caixa. Nada é salvo antes de você conferir.</p>
+<div class="pas"><div class="row"><label>Salvar no dia<input class="f" id="cd" type="date"></label><label>Locadora<select class="f" id="cc"></select></label></div>
+<textarea id="cx" aria-label="Texto copiado do site da locadora" placeholder="Cole aqui a página inteira"></textarea><p id="cm" role="status"></p><div id="cl"></div><div class="row"><button class="go" id="cs" style="width:auto" hidden>Salvar</button><button id="cz" hidden>Limpar</button></div></div></div></section>
 <section class="band" id="torres" hidden><div class="in"><div class="row bar"><h2>Torres por grupo</h2><label class="row"><input type="checkbox" id="solo" style="width:22px;height:22px"> Incluir grupos com um só preço</label></div><div id="tw"></div></div></section>
 <section class="band" id="montanha" hidden><div class="in"><div class="row bar"><h2>Evolução dia a dia</h2><label class="row">Grupo <select class="f" id="grp"></select></label></div><p id="tip" class="mut"></p><svg id="area" role="img" aria-label="Evolução dos preços por locadora"></svg><div class="leg" id="aleg"></div></div></section>
 <style>
@@ -81,10 +91,10 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:0 4px;gap:0}nav
 footer .row{display:grid;grid-template-columns:1fr 1fr}footer button{padding:8px;min-height:52px;line-height:1.2;background:var(--bg)}
 }
 </style>
-<footer class="band"><div class="in"><h2 style="margin-bottom:14px">Enviar o resumo do dia</h2><div class="row"><button data-x="t">Imagem da tabela</button><button data-x="g">Imagem das torres</button><button data-x="p">PDF completo</button><button data-x="w">Copiar texto para WhatsApp</button></div><p id="out" class="mut" role="status" style="margin-top:12px"></p></div></footer>
+<footer class="band"><div class="in"><h2 style="margin-bottom:14px">Enviar o resumo do dia</h2><div class="row"><button data-x="c">Copiar tabela para e-mail</button><button data-x="t">Imagem da tabela</button><button data-x="l">Imagem das linhas</button><button data-x="g">Imagem das torres</button><button data-x="p">PDF completo</button><button data-x="w">Copiar texto para WhatsApp</button></div><p id="out" class="mut" role="status" style="margin-top:12px"></p></div></footer>
 </div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
