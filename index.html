@@ -90,11 +90,20 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:0 4px;gap:0}nav
 .leg{gap:4px 14px;font-size:14px}.map{grid-template-columns:repeat(2,minmax(0,1fr))}
 footer .row{display:grid;grid-template-columns:1fr 1fr}footer button{padding:8px;min-height:52px;line-height:1.2;background:var(--bg)}
 }
+
+#dlist .d{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#dlist .d:first-child{border-top:0}#dlist label{display:flex;gap:8px;align-items:center;flex:1 1 220px;overflow-wrap:anywhere;font-size:15px}#dlist input[type=checkbox]{width:20px;height:20px;flex:none}#dlist .mut{font-size:13px}#dlist .rm{min-height:38px}#dadd .f{font-weight:400}
 </style>
-<footer class="band"><div class="in"><h2 style="margin-bottom:14px">Enviar o resumo do dia</h2><div class="row"><button data-x="c">Copiar tabela para e-mail</button><button data-x="t">Imagem da tabela</button><button data-x="l">Imagem das linhas</button><button data-x="g">Imagem das torres</button><button data-x="p">PDF completo</button><button data-x="w">Copiar texto para WhatsApp</button></div><p id="out" class="mut" role="status" style="margin-top:12px"></p></div></footer>
+<footer class="band"><div class="in"><h2 style="margin-bottom:14px">Enviar o resumo do dia</h2><div class="row"><button data-x="c">Copiar tabela para e-mail</button><button data-x="t">Imagem da tabela</button><button data-x="l">Imagem das linhas</button><button data-x="g">Imagem das torres</button><button data-x="p">PDF completo</button><button data-x="w">Copiar texto para WhatsApp</button></div><p id="out" class="mut" role="status" style="margin-top:12px"></p>
+<div id="email" style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
+<h2 style="margin-bottom:6px">Enviar por e-mail aos gestores</h2>
+<p class="mut" style="font-size:15px">Marque quem vai receber. O botão copia a imagem do comparativo e abre o e-mail já endereçado. No e-mail, cole a imagem com Ctrl+V e envie.</p>
+<div id="dlist" style="margin:12px 0"></div>
+<div id="dadd" class="row" hidden style="margin-bottom:12px"><input class="f" id="dnome" placeholder="Nome do gestor" maxlength="80" style="flex:1 1 150px"><input class="f" id="demail" type="email" placeholder="email@empresa.com" maxlength="120" style="flex:2 1 200px"><button id="dsave">Adicionar</button></div>
+<div class="row"><button class="go" id="eir" style="width:auto">Preparar e-mail</button></div>
+<p id="eout" class="mut" role="status" style="margin-top:10px"></p></div></div></footer>
 </div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body></html>

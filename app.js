@@ -10,7 +10,7 @@ const VIEWS=['tabela','linhas','colar','torres','montanha','pesquisa','pessoas']
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),br=s=>s.split('-').reverse().join('/');
 const n2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),rs=v=>'R$ '+n2(v);
 const num=v=>typeof v=='number'&&isFinite(v);
-let me=null,edita=false,days={},cfg={},maps={},cur=null,ready=false,undo=[],queue=Promise.resolve();
+let me=null,edita=false,dest=[],days={},cfg={},maps={},cur=null,ready=false,undo=[],queue=Promise.resolve();
 const P=(d=cur)=>days[d]?.prices||{};
 const vals=g=>CO.map(c=>[c,P()[g]?.[c[0]]]).filter(x=>num(x[1]));
 function rate(g){const v=vals(g),o={};if(v.length<2)return o;const a=v.map(x=>x[1]),lo=Math.min(...a),hi=Math.max(...a);v.forEach(([c,x])=>o[c[0]]=lo==hi?'tie':x==lo?'ok':x==hi?'bad':'mid');return o}
@@ -116,11 +116,24 @@ document.querySelector('footer').addEventListener('click',async e=>{const m=e.ta
  else{if((m=='g'||m=='l')&&!G.some(g=>vals(g).length>1)){o.textContent='Esse gráfico precisa de dois preços no mesmo grupo.';return}data=await blob({t:imgT,g:imgG,l:imgL}[m](),'image/png');name={t:'tabela-',g:'torres-',l:'linhas-'}[m]+cur+'.png'}
  const u=URL.createObjectURL(data),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),30000);o.textContent='Arquivo gerado: '+name}catch(x){o.textContent=m=='w'?'Não foi possível copiar. Tente de novo.':m=='c'?'Este navegador não deixou copiar. Use "Imagem da tabela" e anexe o arquivo.':'O arquivo não foi salvo. Tente de novo.'}});
 addEventListener('hashchange',route);const ro=new ResizeObserver(drawArea);ro.observe($('montanha'));new ResizeObserver(drawLines).observe($('linhas'));
+// ---------- e-mail aos gestores ----------
+function drawDest(){const adm=me?.papel=='admin';$('dadd').hidden=!adm;
+ $('dlist').innerHTML=dest.length?dest.map(d=>`<div class="d" data-id="${esc(d.id)}"><label><input type="checkbox" ${d.on?'checked':''} ${d.ativo?'':'disabled'} data-k="on"> <span>${esc(d.nome||'(sem nome)')} <span class="mut">${esc(d.email)}</span></span></label>${adm?`<label class="mut"><input type="checkbox" ${d.ativo?'checked':''} data-k="ativo"> ativo</label><button class="rm" data-k="rm">Remover</button>`:(d.ativo?'':'<span class="mut">inativo</span>')}</div>`).join(''):'<p class="mut">Nenhum gestor cadastrado'+(adm?'. Adicione abaixo.':' ainda.')+'</p>'}
+$('dlist').addEventListener('click',async e=>{const row=e.target.closest('.d');if(!row)return;const id=row.dataset.id,d=dest.find(x=>x.id==id),k=e.target.dataset.k;if(!d)return;
+ if(k=='on'){d.on=e.target.checked;return}
+ if(k=='ativo'){const v=e.target.checked;e.target.disabled=true;const{error}=await sb.from('destinatarios').update({ativo:v}).eq('id',id);e.target.disabled=false;if(error){e.target.checked=!v;$('eout').textContent='Não foi possível salvar. Tente de novo.';return}d.ativo=v;d.on=v;drawDest()}
+ if(k=='rm'){if(!confirm('Remover '+(d.nome||d.email)+'?'))return;e.target.disabled=true;const{error}=await sb.from('destinatarios').delete().eq('id',id);if(error){e.target.disabled=false;$('eout').textContent='Não foi possível remover. Tente de novo.';return}dest=dest.filter(x=>x.id!=id);drawDest()}});
+$('dsave').onclick=async()=>{const nome=$('dnome').value.trim(),email=$('demail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('eout').textContent='Digite um e-mail válido.';return}if(dest.some(d=>d.email.toLowerCase()==email.toLowerCase())){$('eout').textContent='Esse e-mail já está na lista.';return}$('dsave').disabled=true;const{data,error}=await sb.from('destinatarios').insert({nome,email}).select().single();$('dsave').disabled=false;if(error){$('eout').textContent='Não foi possível adicionar. Tente de novo.';return}dest.push({...data,on:true});$('dnome').value='';$('demail').value='';$('eout').textContent='Gestor adicionado.';drawDest()};
+$('eir').onclick=async()=>{const o=$('eout');if(!G.some(g=>vals(g).length)){o.textContent='Este dia ainda não tem preços.';return}const alvo=dest.filter(d=>d.ativo&&d.on);if(!alvo.length){o.textContent='Marque pelo menos um gestor ativo.';return}
+ try{await document.fonts.ready;await navigator.clipboard.write([new ClipboardItem({'image/png':blob(imgT(),'image/png')})])}catch{o.textContent='Não consegui copiar a imagem aqui. Use "Imagem da tabela" e anexe no e-mail.';}
+ const corpo=wa().replace(/\*/g,'')+'\n\n(A imagem do comparativo já está copiada: cole no corpo do e-mail com Ctrl+V antes de enviar.)';
+ location.href=`mailto:${encodeURIComponent(alvo.map(d=>d.email).join(','))}?subject=${encodeURIComponent('Comparativo de preços - '+br(cur))}&body=${encodeURIComponent(corpo)}`;
+ o.textContent='Imagem copiada e e-mail aberto para '+alvo.length+(alvo.length==1?' gestor':' gestores')+'. Cole a imagem (Ctrl+V) e envie.'};
 // ---------- dados ----------
-async function load(){const[a,b]=await Promise.all([sb.from('dias').select('data,precos,fonte').order('data',{ascending:false}).limit(120),sb.from('ajustes').select('id,valor')]);
+async function load(){const[a,b,c]=await Promise.all([sb.from('dias').select('data,precos,fonte').order('data',{ascending:false}).limit(120),sb.from('ajustes').select('id,valor'),sb.from('destinatarios').select('id,nome,email,ativo').order('criado_em')]);
  if(a.error||b.error){if(!ready)$('head').textContent='Não foi possível carregar os preços';$('msg').textContent='Confira a internet e abra a página de novo.';return}
  days={};a.data.forEach(d=>days[d.data]={date:d.data,prices:d.precos,fonte:d.fonte});cfg={};maps={};b.data.forEach(x=>{if(x.id=='busca')cfg=x.valor;else if(x.id.startsWith('eq-'))maps[x.id.slice(3)]=x.valor});
- ready=true;cur||=Object.keys(days).sort().at(-1)||iso(new Date());draw()}
+ dest=(c&&!c.error?c.data:[]).map(d=>({...d,on:d.ativo}));drawDest();ready=true;cur||=Object.keys(days).sort().at(-1)||iso(new Date());draw();drawDest()}
 // ---------- pessoas (só administrador) ----------
 const PAPEL={leitor:'Só visualiza',editor:'Edita preços',admin:'Administrador'},ST={pendente:'Aguardando',aprovado:'Aprovado',recusado:'Sem acesso'};
 async function people(){if(me?.papel!='admin')return;const{data,error}=await sb.from('perfis').select('id,nome,email,status,papel').order('criado_em',{ascending:false});if(error){$('pm').textContent='Não foi possível carregar a lista.';return}
@@ -150,7 +163,7 @@ async function entra(){const{data:{session}}=await sb.auth.getSession();if(!sess
  if(error){if(tela!='aguardando')abre('entrar','Não foi possível verificar o seu acesso. Confira a internet e tente de novo.',1);return}
  if(!data){await sb.auth.signOut({scope:'local'});return abre('entrar','Este cadastro não existe mais.',1)}
  if(data.status!='aprovado'){const v=data.status=='pendente'?'aguardando':'recusado';if(tela!=v)abre(v);return}
- clearInterval(relogio);tela='';me=data;edita=data.papel!='leitor';$('auth').hidden=true;$('app').hidden=false;$('tp').hidden=data.papel!='admin';$('tc').hidden=!edita;route();await load();people()}
+ clearInterval(relogio);tela='';me=data;edita=data.papel!='leitor';$('auth').hidden=true;$('app').hidden=false;$('tp').hidden=data.papel!='admin';$('tc').hidden=!edita;route();await load();people();drawDest()}
 async function sair(){await sb.auth.signOut({scope:'local'});sessionStorage.removeItem('nova');location.replace(AQUI)}
 $('sair').onclick=sair;
 $('auth').addEventListener('click',e=>{const d=e.target.dataset;if(d.v=='sair')sair();else if(d.v)abre(d.v);else if(d.ver){const i=$(d.ver),m=i.type=='password';i.type=m?'text':'password';e.target.textContent=m?'Ocultar':'Mostrar'}});
