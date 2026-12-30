@@ -63,11 +63,11 @@ nav{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 max(4vw,1
 #lin{display:block;height:400px}#ltip{min-height:52px;font-variant-numeric:tabular-nums}
 #cx{width:100%;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;resize:vertical}
 .pas{display:grid;gap:14px;margin-top:14px}.pas>.row label{display:grid;gap:4px;font-weight:600;font-size:15px}
-#cl{display:grid;gap:8px}.lp{display:grid;grid-template-columns:minmax(0,1fr) 116px 104px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.lp small{color:var(--mut);font-size:14px;display:block;overflow-wrap:anywhere}.lp b{text-align:right;font-variant-numeric:tabular-nums}.lp .f{width:100%;padding:0 6px}.lp.dup .f{border:2px solid #d3222a}
+#cl{display:grid;gap:8px}.lp{display:grid;grid-template-columns:minmax(0,1fr) 116px 104px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.lp small{color:var(--mut);font-size:14px;display:block;overflow-wrap:anywhere}.lp b{text-align:right;font-variant-numeric:tabular-nums}.lp .f{width:100%;padding:0 6px}.dia{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.dia button{min-height:36px;padding:4px 10px;font-size:14px}.dia .dif{background:#ffe1df;color:#8a1118}.lp.dup .f{border:2px solid #d3222a}
 </style>
 <section class="band" id="colar" hidden><div class="in"><h2>Colar preços</h2><p class="mut" style="margin-top:6px">No site da locadora, com os carros na tela, aperte Ctrl+A e Ctrl+C. Aqui, aperte Ctrl+V na caixa. Nada é salvo antes de você conferir.</p>
 <div class="pas"><div class="row"><label>Salvar no dia<input class="f" id="cd" type="date"></label><label>Locadora<select class="f" id="cc"></select></label></div>
-<textarea id="cx" aria-label="Texto copiado do site da locadora" placeholder="Cole aqui a página inteira"></textarea><p id="cm" role="status"></p><div id="cl"></div><div class="row"><button class="go" id="cs" style="width:auto" hidden>Salvar</button><button id="cz" hidden>Limpar</button></div></div></div></section>
+<textarea id="cx" aria-label="Texto copiado do site da locadora" placeholder="Cole aqui a página inteira"></textarea><p id="cm" role="status"></p><p id="ci" class="mut" role="status" hidden></p><div id="cl"></div><div class="row"><button class="go" id="cs" style="width:auto" hidden>Salvar</button><button id="cz" hidden>Limpar</button></div></div></div></section>
 <section class="band" id="torres" hidden><div class="in"><div class="row bar"><h2>Torres por grupo</h2><label class="row"><input type="checkbox" id="solo" style="width:22px;height:22px"> Incluir grupos com um só preço</label></div><div id="tw"></div></div></section>
 <section class="band" id="montanha" hidden><div class="in"><div class="row bar"><h2>Evolução dia a dia</h2><label class="row">Grupo <select class="f" id="grp"></select></label></div><p id="tip" class="mut"></p><svg id="area" role="img" aria-label="Evolução dos preços por locadora"></svg><div class="leg" id="aleg"></div></div></section>
 <style>
@@ -105,5 +105,5 @@ footer .row{display:grid;grid-template-columns:1fr 1fr}footer button{padding:8px
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body></html>
