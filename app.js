@@ -53,12 +53,16 @@ function drawLines(){const s=$('lin'),B=s.parentNode.clientWidth;if(!B)return;co
  s.onpointermove=s.onpointerdown=e=>tip(Math.max(0,Math.min(gs.length-1,Math.floor((e.clientX-s.getBoundingClientRect().left-58)/sp))))}
 // ---------- colar preços ----------
 let lidos=[];
-function acha(t){const l=t.toLowerCase(),n=CO.map(c=>[(l.match(new RegExp('\\b'+c[0],'g'))||[]).length,c[0]]).sort((a,b)=>b[0]-a[0])[0];return n[0]?n[1]:''}
-function ler(t){const ls=t.replace(/\u00a0/g,' ').split(/\r?\n/).map(s=>s.replace(/^[#*\s]+|[*\s]+$/g,'')),out=[];let b=null;
- ls.forEach((s,i)=>{const m=s.match(/^(?:Grupo|GRUPO)\s+([A-Z]{1,4}\+?)(?:\s*[-–|:]\s*(.+))?$/);if(m){b={cod:m[1],nome:m[2]||'',antes:ls.slice(0,i).reverse().filter(Boolean).slice(0,2),tx:[]};out.push(b)}else if(b&&s)b.tx.push(s)});
- const r=new Map();for(const b of out){const u=b.tx.join('\n'),por=u.match(/\bPor:?\s*R\$\s*([\d.]+,\d{2})/i),p=por||u.replace(/\bDe:?\s*R\$\s*[\d.]+,\d{2}/gi,'').match(/R\$\s*([\d.]+,\d{2})/),e=/esgotad|indispon[ií]ve[li]/i.exec(u),fora=e&&(!p||por==null);
-  if(!p&&!e)continue;const v=fora?'nf':parse(p[1]);if(v==null)continue;const nome=b.nome||(acha(t)=='unidas'&&b.antes[1])||b.tx.find(s=>!/R\$|^\d|esgotad|detalhes/i.test(s))?.replace(new RegExp('^GRUPO '+b.cod+'(?=\\S)'),'')||'';if(!r.has(b.cod)||r.get(b.cod).v=='nf')r.set(b.cod,{cod:b.cod,nome:nome.slice(0,50),v})}
+function acha(t){const l=t.toLowerCase(),n=CO.map(c=>[(l.match(new RegExp('\\b'+c[0],'g'))||[]).length,c[0]]).sort((a,b)=>b[0]-a[0])[0];if((t.match(/ou similar\*?\s*-\s*Grupo\s+[A-Z]/g)||[]).length>1)return'movida';return n[0]?n[1]:''}
+// o código do grupo aparece no começo da linha (Localiza, Unidas...), no fim ("... ou similar* - Grupo AX", Movida) ou, se a colagem perdeu as quebras, no meio do texto
+const COD='([A-Z]{1,4}\\d?\\+?)',semMarca=s=>s.replace(/^[#*\s]+|[*\s]+$/g,'');
+function blocos(ls){const out=[];let b=null;ls.forEach((s,i)=>{let m=s.match(new RegExp('^(?:Grupo|GRUPO)\\s+'+COD+'(?:\\s*[-–|:]\\s*(.+))?$')),nome=m?.[2]||'';if(!m&&(m=s.match(new RegExp('^(.+?)\\s*[-–|]\\s*(?:Grupo|GRUPO)\\s+'+COD+'$')))){nome=m[1].replace(/\s*,?\s*ou similar\*?$/i,'');m=[0,m[2]]}
+ if(m){b={cod:m[1],nome,antes:ls.slice(0,i).reverse().filter(Boolean).slice(0,2),tx:[]};out.push(b)}else if(b&&s)b.tx.push(s)});return out}
+function soltos(t){const p=t.replace(/\s+/g,' ').split(new RegExp('\\b(?:Grupo|GRUPO)\\s+'+COD+'(?![A-Za-zÀ-ÿ0-9])')),out=[];for(let i=1;i<p.length;i+=2)out.push({cod:p[i],nome:(p[i-1].match(/([^.*]{3,60}?)\s*(?:ou similar\*?)?\s*[-–|]\s*$/)||[])[1]?.trim()||'',antes:[],tx:[p[i+1]]});return out}
+function precos(out,t){const r=new Map();for(const b of out){const u=b.tx.join('\n'),por=u.match(/\bPor:?\s*R\$\s*([\d.]+,\d{2})/i),p=por||u.replace(/\bDe:?\s*R\$\s*[\d.]+,\d{2}/gi,'').match(/R\$\s*([\d.]+,\d{2})/),e=/esgotad|indispon[ií]ve[li]/i.exec(u),fora=e&&(!p||por==null);
+  if(!p&&!e)continue;const v=fora?'nf':parse(p[1]);if(v==null)continue;const nome=b.nome||(acha(t)=='unidas'&&b.antes[1])||b.tx.find(s=>!/R\$|^\d|esgotad|detalhes/i.test(s))?.replace(new RegExp('^GRUPO '+b.cod.replace('+','\\+')+'(?=\\S)'),'')||'';if(!r.has(b.cod)||r.get(b.cod).v=='nf')r.set(b.cod,{cod:b.cod,nome:nome.slice(0,50),v})}
  return[...r.values()]}
+function ler(t){t=t.replace(/[\u00a0\u202f\u2007]/g,' ').replace(/[\u200b-\u200d\ufeff]/g,'');const a=precos(blocos(t.split(/\r?\n/).map(semMarca)),t);if(a.length>1)return a;const b=precos(soltos(t),t);return b.length>a.length?b:a}
 function casa(c,cod){if(c=='localiza')return G.includes(cod)?cod:'';const m=maps[c]||{};return G.find(g=>(m[g]||'').split(/\s+-\s+/)[0].trim()==cod)||''}
 const repete=()=>{const u=lidos.map(l=>l.g).filter(Boolean);return u.filter((g,i)=>u.indexOf(g)!=i)};
 function resumo(){const c=$('cc').value,d=repete(),n=lidos.filter(l=>l.g).length,nome=CO.find(x=>x[0]==c)?.[1];lidos.forEach((l,i)=>{const e=$('l-'+i);e?.classList.toggle('dup',d.includes(l.g));const a=l.g&&days[$('cd').value]?.prices?.[l.g]?.[c];if(e)e.querySelector('em').textContent=a!=null&&a!==l.v?` · já salvo: ${show(a)}`:''});
